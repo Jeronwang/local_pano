@@ -1537,7 +1537,8 @@ function loadPano(file, heading, forcedBearing) {
     console.warn('全景纹理加载失败', panoName, err);
     disposeObjectURL();
   };
-  const startTextureLoad = u => new THREE.TextureLoader().load(u, onTexture, undefined, onTextureError);
+  // three r150+ 的 TextureLoader 默认带 crossOrigin='anonymous'，对 blob:/本地图片会多走一次 CORS 校验，这里显式关掉
+  const startTextureLoad = u => { const tl = new THREE.TextureLoader(); tl.crossOrigin = undefined; tl.load(u, onTexture, undefined, onTextureError); };
   if(isRemoteUrl) {
     panoCacheGet(file).then(hit => {
       if(reqToken !== panoLoadToken) return;
