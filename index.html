@@ -762,15 +762,9 @@ input, textarea { user-select:text; -webkit-user-select:text; }
 </div>
 <input type="file" id="dirpicker" webkitdirectory multiple style="display:none">
 <div id="hint">
-  <div class="icon">🌐</div>
-  <h2>街景浏览器</h2>
+  <div class="icon">🏫</div>
+  <h2>返校</h2>
   <p class="sub">多年份全景对比浏览</p>
-  <div id="fileWarn" style="display:none;max-width:420px;margin:0 auto 16px;padding:12px 14px;border-radius:10px;background:rgba(255,180,60,.12);border:1px solid rgba(255,180,60,.35);color:#ffd48a;font-size:13px;line-height:1.65;text-align:left;">
-    浏览器安全策略禁止双击打开的网页读取本地图片（全景会全黑）。<br>
-    <b>推荐做法</b>：双击仓库里的 <b>启动.bat</b>（macOS / Linux 用 <b>start.sh</b>），
-    它会启动本地服务并自动打开网页、自动加载 <b>pano_data</b>，无需手动选文件夹。<br>
-    也可以手动执行 <b>python -m http.server 8000</b>，再打开 <b>http://localhost:8000/</b>。
-  </div>
   <button class="btn-main" onclick="pickFolder()">选择街景文件夹</button>
   <button class="btn-restore" id="restoreRow" onclick="tryAutoLoad()">恢复上次文件夹</button>
 </div>
@@ -1543,8 +1537,7 @@ function loadPano(file, heading, forcedBearing) {
     console.warn('全景纹理加载失败', panoName, err);
     disposeObjectURL();
   };
-  // 注意：three r150+ 的 Loader 默认 crossOrigin='anonymous'，file:// 下会被当成跨域请求拦掉（图片全黑）
-  const startTextureLoad = u => { const tl = new THREE.TextureLoader(); tl.crossOrigin = undefined; tl.load(u, onTexture, undefined, onTextureError); };
+  const startTextureLoad = u => new THREE.TextureLoader().load(u, onTexture, undefined, onTextureError);
   if(isRemoteUrl) {
     panoCacheGet(file).then(hit => {
       if(reqToken !== panoLoadToken) return;
@@ -5164,19 +5157,13 @@ document.getElementById('btnStats').onclick = async () => {
   const hintEl = document.getElementById('hint');
   const bootEl = document.getElementById('bootLoading');
   // served over http(s): auto-connect to the pano_data folder next to this HTML
-  if(!forceLocal && location.protocol.startsWith('http')) {
+  if(location.protocol.startsWith('http') && !forceLocal) {
     // bootLoading 首屏默认已显示；远程加载期间不露出选文件夹按钮，失败再退回选择界面
     hintEl.style.display = 'none';
     await connectRemote(true);
     if(window._viewerStarted) return;
     bootEl.style.display = 'none';
     hintEl.style.display = 'flex';
-  }
-  if(location.protocol === 'file:') {
-    // file:// 下浏览器禁止 fetch 本地文件、也禁止把本地图片上传成 WebGL 纹理，直接给指引，别在加载页干等
-    const fw = document.getElementById('fileWarn'); if(fw) fw.style.display = 'block';
-    bootEl.style.display = 'none'; hintEl.style.display = 'flex';
-    return;
   }
   // local file://: 保留首屏加载层，等本地文件夹枚举/解析完成后再决定进 viewer 或回退选择界面
   await tryAutoLoad();

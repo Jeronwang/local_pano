@@ -30,8 +30,6 @@
 
 ```
 index.html              全部代码（HTML + CSS + JS + 内嵌 Leaflet/Three）
-启动.bat                Windows 一键启动（本地服务 + 自动打开浏览器）
-start.sh                macOS / Linux 同上
 pano_data/
   locations.json        点位清单
   2016/<panoid>.jpg     按年份分目录的全景图
@@ -41,23 +39,11 @@ pano_data/
 
 ## 快速开始
 
-**方式一：一键启动（推荐）**
-
-- Windows：双击 **`启动.bat`**
-- macOS / Linux：`bash start.sh`
-
-脚本会在本目录起一个本地服务并自动打开浏览器，页面**自动加载 `pano_data`，不需要手动选文件夹**。关掉那个命令行窗口即停止服务。
-
-**方式二：自己起服务器**
-
 ```bash
+# 任意静态服务器都行，不要用 file://（文件夹读写、陀螺仪需要 http/https 上下文）
 python -m http.server 8000
 # 打开 http://localhost:8000
 ```
-
-**为什么不能直接双击 `index.html`**
-
-浏览器对 `file://` 页面用不透明来源（opaque origin）保护：① 无法 fetch 本地 `locations.json`；② 本地图片上传成 WebGL 纹理时会被判为「污染画布」并抛 SecurityError，全景必然全黑。这层限制任何网页都绕不过，所以双击打开时首页会直接给出提示；用启动脚本或任意静态服务器即可正常浏览。
 
 仓库自带 **2 个示例点位、3 张全景图**（约 2.3 MB），只为演示「行走 + 切年份」；真正的街景数据请按下面格式自己加。
 
