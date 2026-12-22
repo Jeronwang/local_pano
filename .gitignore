@@ -1,0 +1,15 @@
+# 编辑器 / 系统临时文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# wrangler 本地缓存
+.wrangler/
+node_modules/
+
+# 本地打包的街景数据包
+*.zip
+*.tar.gz
+
+# 自己抓的大批数据：只保留仓库内的示例图
+pano_data/**/*.tmp
