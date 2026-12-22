@@ -754,7 +754,7 @@ input, textarea { user-select:text; -webkit-user-select:text; }
 </head>
 <body>
 <div id="pano"></div>
-<div id="loading"><svg id="loadRing" viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.6"/><circle id="loadArc" cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="59.69" stroke-dashoffset="59.69" transform="rotate(-90 12 12)"/></svg><span id="loadTxt">返校中…</span></div>
+<div id="loading"><svg id="loadRing" viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.6"/><circle id="loadArc" cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="59.69" stroke-dashoffset="59.69" transform="rotate(-90 12 12)"/></svg><span id="loadTxt">加载中…</span></div>
 <div id="emptyHint" style="position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;pointer-events:none;color:rgba(255,255,255,.5);font-size:16px;text-align:center;flex-direction:column;gap:8px;">
   <div style="font-size:40px;">🏫</div>
   <div>点击地图上的标记点查看全景</div>
@@ -762,8 +762,8 @@ input, textarea { user-select:text; -webkit-user-select:text; }
 </div>
 <input type="file" id="dirpicker" webkitdirectory multiple style="display:none">
 <div id="hint">
-  <div class="icon">🏫</div>
-  <h2>返校</h2>
+  <div class="icon">🌐</div>
+  <h2>街景浏览器</h2>
   <p class="sub">多年份全景对比浏览</p>
   <button class="btn-main" onclick="pickFolder()">选择街景文件夹</button>
   <button class="btn-restore" id="restoreRow" onclick="tryAutoLoad()">恢复上次文件夹</button>
@@ -771,7 +771,7 @@ input, textarea { user-select:text; -webkit-user-select:text; }
 <div id="bootLoading" style="display:flex;position:fixed;inset:0;z-index:9000;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;background:linear-gradient(160deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);">
   <div style="width:300px;">
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;">
-      <div id="bootTxt" style="font-size:14px;color:rgba(255,255,255,.78);letter-spacing:.4px;">返校中…</div>
+      <div id="bootTxt" style="font-size:14px;color:rgba(255,255,255,.78);letter-spacing:.4px;">加载中…</div>
       <div id="bootPct" style="font-size:15px;color:#fff;font-weight:600;font-variant-numeric:tabular-nums;"></div>
     </div>
     <div style="height:7px;border-radius:5px;background:rgba(255,255,255,.13);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.35);">
@@ -1347,7 +1347,7 @@ function bootRing(pct, label) {
   const k = Math.max(0, Math.min(1, pct));
   fill.style.width = (k * 100).toFixed(1) + '%';
   if(pctEl) pctEl.textContent = Math.round(k * 100) + '%';
-  if(txt) txt.textContent = label || '返校中…';
+  if(txt) txt.textContent = label || '加载中…';
 }
 
 // 首屏兜底：只在“长时间毫无进展”时才撤遮罩。图片在一点点往下走就继续等，
@@ -1383,13 +1383,13 @@ function loadingRing(pct, label) {
     const k = Math.max(0, Math.min(1, pct));
     arc && arc.setAttribute('stroke-dashoffset', (LOAD_ARC_C * (1 - k)).toFixed(2));
   }
-  txt.textContent = label || '返校中…';
+  txt.textContent = label || '加载中…';
 }
 // 起手：已知总量就停在 0% 等填，未知则转圈
 function showPanoLoading(label, pct) {
   const el = document.getElementById('loading');
   if(!el) return;
-  loadingRing(pct, label || '返校中…');
+  loadingRing(pct, label || '加载中…');
   el.style.display = 'block';
 }
 let _loadingHideToken = 0;
