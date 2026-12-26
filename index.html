@@ -782,7 +782,7 @@ input, textarea { user-select:text; -webkit-user-select:text; }
 </div>
 <button id="menuBtn" style="display:none;position:fixed;top:16px;right:16px;z-index:10;background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.12);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s;">⋮</button>
 <button id="btnMapToggle" title="地图菜单" style="display:none;position:fixed;top:16px;right:60px;z-index:10;background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.12);width:36px;height:36px;border-radius:50%;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
-<div id="mapMenuPanel" style="display:none;position:fixed;top:60px;right:60px;z-index:12;background:rgba(0,0,0,.55);backdrop-filter:blur(16px);padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.1);flex-direction:column;gap:4px;">
+<div id="mapMenuPanel" style="display:none;position:fixed;top:60px;right:60px;z-index:30;background:rgba(0,0,0,.55);backdrop-filter:blur(16px);padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.1);flex-direction:column;gap:4px;">
   <button class="menu-ic" id="btnMMShow" title="隐藏地图"></button>
   <button class="menu-ic" id="btnMMLayer" title="切换卫星/普通地图"></button>
   <button class="menu-ic" id="btnMMShape" title="切换方形/圆形地图"></button>
@@ -5036,6 +5036,10 @@ let _hNudgePending = new Map();   // 待写盘：文件名 -> loc 引用
 let _hNudgeTimer = 0, _hNudgeBusy = false, _hNudgeAgain = false, _hNudgeReadonlyTold = false;
 
 function nudgeHeading(deg) {
+  if(!CAN_WRITE) {
+    if(!_hNudgeReadonlyTold) { _hNudgeReadonlyTold = true; toast('只读模式：不能校正方向'); }
+    return;
+  }
   if(currentLoc < 0) { toast('请先选择一个点位'); return; }
   if(!currentYear) { toast('请先选择一个年份版本'); return; }
   const loc = LOCATIONS[currentLoc];
@@ -5045,11 +5049,7 @@ function nudgeHeading(deg) {
   currentHeading += deg;               // 朝向同步平移，抵掉 bearing 的变化
   ver.h = (Number(ver.h) || 0) + deg;  // 内存清单同步更新：本次会话内切点位/切年份都不丢
   if(ver.f) _hNudgePending.set(ver.f, loc);
-  toast(`画面${deg > 0 ? '向左' : '向右'}偏 ${Math.abs(deg)}°${CAN_WRITE ? '，已记入清单' : ''}`);
-  if(!CAN_WRITE) {
-    if(!_hNudgeReadonlyTold) { _hNudgeReadonlyTold = true; toast('只读模式：方向只在本次会话有效，不会写进清单'); }
-    return;
-  }
+  toast(`画面${deg > 0 ? '向左' : '向右'}偏 ${Math.abs(deg)}°，已记入清单`);
   if(_hNudgeTimer) clearTimeout(_hNudgeTimer);
   _hNudgeTimer = setTimeout(saveNudgedHeadings, 700);   // 连按合并成一次写盘
 }
@@ -5135,9 +5135,9 @@ document.getElementById('btnStats').onclick = async () => {
     + row('A / D 或 ← →', '上一版 / 下一版')
     + row('H', '当前点位切高清')
     + row('M', '卫星图 / 路网切换')
-    + row('N', '重设正北')
+    + (CAN_WRITE ? row('N', '重设正北')
     + row('Q / E', '方向微调 −5° / +5°')
-    + row('Z / C', '方向微调 −1° / +1°')
+    + row('Z / C', '方向微调 −1° / +1°') : '')
     + sec('手柄')
     + row('右摇杆', '转视角')
     + row('左摇杆', '拖动小地图窗口')
@@ -5425,7 +5425,7 @@ function renderPickResults() {
     html += `</div></div>`;
   }
   html += `<div style="display:flex;gap:6px">
-      <button class="btn" id="btnPickDownload" style="flex:1;background:#2a5a2a;height:34px;padding:0 14px;line-height:1;border-radius:8px;font-weight:600">⬇ 下载勾选的年份</button>
+      <button class="btn" id="btnPickDownload" style="flex:1;background:#2a5a2a;height:34px;padding:0 14px;line-height:1;border-radius:8px">⬇ 下载勾选的年份</button>
       <button class="btn" id="btnPickCancel" style="flex:none;padding:0 12px;background:#3a3a3a;height:34px;line-height:1;border-radius:8px">取消</button>
     </div>
     <div id="pickSum" style="font-size:11px;color:#888;margin-top:4px"></div>`;
